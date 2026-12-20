@@ -16,10 +16,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          set -euo pipefail
-          gh api --paginate "repos/$REPO/packages/container/gickup/versions?per_page=100" --jq '.[].id' > versions.txt
-          echo "Found $(wc -l < versions.txt) package versions"
-          while read -r id; do
-            echo "Deleting package version $id"
-            gh api --method DELETE "repos/$REPO/packages/container/gickup/versions/$id"
-          done < versions.txt
+          set -uo pipefail
+          for endpoint in \
+            "repos/$REPO/packages/container/gickup/versions?per_page=100" \
+            "user/packages/container/gickup/versions?per_page=100" \
+            "users/${{ github.repository_owner }}/packages/container/gickup/versions?per_page=100"; do
+            echo "=== Trying $endpoint"
+            gh api "$endpoint" --jq '.[].id' > versions.txt
+            echo "gh_exit=$? versions=$(wc -l < versions.txt)"
+            cat versions.txt
+          done
