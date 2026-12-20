@@ -14,16 +14,8 @@ permissions:
 
 jobs:
   image:
-    name: Build ${{ matrix.target }}${{ matrix.suffix }}
+    name: Build rootless Alpine image
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: production
-            suffix: ""
-          - target: rootless
-            suffix: "-rootless"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -34,11 +26,11 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/gickup
           tags: |
-            type=sha,suffix=${{ matrix.suffix }}
-            type=semver,pattern={{version}}${{ matrix.suffix }}
-            type=semver,pattern={{major}}.{{minor}}${{ matrix.suffix }}
-            type=raw,value=latest${{ matrix.suffix }},enable=${{ github.ref_type == 'tag' }}
-            type=raw,value=dev${{ matrix.suffix }},enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/main' }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -54,7 +46,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          target: ${{ matrix.target }}
+          target: rootless
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64
