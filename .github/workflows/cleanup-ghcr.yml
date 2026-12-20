@@ -22,7 +22,10 @@ jobs:
             "user/packages/container/gickup/versions?per_page=100" \
             "users/${{ github.repository_owner }}/packages/container/gickup/versions?per_page=100"; do
             echo "=== Trying $endpoint"
-            gh api "$endpoint" --jq '.[].id' > versions.txt
-            echo "gh_exit=$? versions=$(wc -l < versions.txt)"
+            if ! gh api "$endpoint" --jq '.[].id' > versions.txt; then
+              echo "endpoint failed"
+              continue
+            fi
+            echo "versions=$(wc -l < versions.txt)"
             cat versions.txt
           done
