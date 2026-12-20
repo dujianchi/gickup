@@ -1,0 +1,25 @@
+name: Cleanup GHCR versions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete all existing gickup container versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/packages/container/gickup/versions?per_page=100" --jq '.[].id' > versions.txt
+          echo "Found $(wc -l < versions.txt) package versions"
+          while read -r id; do
+            echo "Deleting package version $id"
+            gh api --method DELETE "repos/$REPO/packages/container/gickup/versions/$id"
+          done < versions.txt
