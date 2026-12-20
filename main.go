@@ -280,8 +280,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 			if !cli.Dry {
 				func() {
-					tempname := fmt.Sprintf("s3-%x", repotime)
-					tempdir, err := os.MkdirTemp(os.TempDir(), tempname)
+					tempdir, cleanupTempDir, err := newScratchDir("s3")
 					if err != nil {
 						log.Error().
 							Str("stage", "tempclone").
@@ -289,7 +288,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 							Msg(err.Error())
 						return
 					}
-					defer os.RemoveAll(tempdir)
+					defer cleanupTempDir()
 
 					repoCopy := r
 					repoName := repoCopy.Name
@@ -413,15 +412,14 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 			if !cli.Dry {
 				func() {
-					tempname := fmt.Sprintf("azureblob-%x", repotime)
-					tempdir, err := os.MkdirTemp(os.TempDir(), tempname)
+					tempdir, cleanupTempDir, err := newScratchDir("azureblob")
 					if err != nil {
 						log.Error().
 							Str("stage", "tempclone").
 							Msg(err.Error())
 						return
 					}
-					defer os.RemoveAll(tempdir)
+					defer cleanupTempDir()
 
 					repoCopy := r
 					repoName := repoCopy.Name
@@ -503,8 +501,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 			if !cli.Dry {
 				func() {
-					tempname := fmt.Sprintf("webdav-%x", repotime)
-					tempdir, err := os.MkdirTemp(os.TempDir(), tempname)
+					tempdir, cleanupTempDir, err := newScratchDir("webdav")
 					if err != nil {
 						log.Error().
 							Str("stage", "tempclone").
@@ -512,7 +509,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 							Msg(err.Error())
 						return
 					}
-					defer os.RemoveAll(tempdir)
+					defer cleanupTempDir()
 
 					repoCopy := r
 					repoName := repoCopy.Name
@@ -597,7 +594,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 					if !cli.Dry {
 						func() {
-							tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("gitea-%x", repotime))
+							tempdir, cleanupTempDir, err := newScratchDir("gitea")
 							if err != nil {
 								log.Error().
 									Str("stage", "tempclone").
@@ -605,7 +602,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 									Msg(err.Error())
 								return
 							}
-							defer os.RemoveAll(tempdir)
+							defer cleanupTempDir()
 
 							temprepo, err := tempClone(r, tempdir, conf.GitCMD)
 							if err != nil {
@@ -676,7 +673,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 					if !cli.Dry {
 						func() {
-							tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("gogs-%x", repotime))
+							tempdir, cleanupTempDir, err := newScratchDir("gogs")
 							if err != nil {
 								log.Error().
 									Str("stage", "tempclone").
@@ -684,7 +681,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 									Msg(err.Error())
 								return
 							}
-							defer os.RemoveAll(tempdir)
+							defer cleanupTempDir()
 
 							temprepo, err := tempClone(r, tempdir, conf.GitCMD)
 							if err != nil {
@@ -759,7 +756,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 					if !cli.Dry {
 						func() {
-							tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("gitlab-%x", repotime))
+							tempdir, cleanupTempDir, err := newScratchDir("gitlab")
 							if err != nil {
 								log.Error().
 									Str("stage", "tempclone").
@@ -767,7 +764,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 									Msg(err.Error())
 								return
 							}
-							defer os.RemoveAll(tempdir)
+							defer cleanupTempDir()
 
 							temprepo, err := tempClone(r, tempdir, conf.GitCMD)
 							if err != nil {
@@ -842,7 +839,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 				if !cli.Dry {
 					func() {
-						tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("github-%x", repotime))
+						tempdir, cleanupTempDir, err := newScratchDir("github")
 						if err != nil {
 							log.Error().
 								Str("stage", "tempclone").
@@ -850,7 +847,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 								Msg(err.Error())
 							return
 						}
-						defer os.RemoveAll(tempdir)
+						defer cleanupTempDir()
 
 						temprepo, err := tempClone(r, tempdir, conf.GitCMD)
 						if err != nil {
@@ -920,7 +917,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 				if !cli.Dry {
 					func() {
-						tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("onedev-%x", repotime))
+						tempdir, cleanupTempDir, err := newScratchDir("onedev")
 						if err != nil {
 							log.Error().
 								Str("stage", "tempclone").
@@ -928,7 +925,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 								Msg(err.Error())
 							return
 						}
-						defer os.RemoveAll(tempdir)
+						defer cleanupTempDir()
 
 						temprepo, err := tempClone(r, tempdir, conf.GitCMD)
 						if err != nil {
@@ -997,7 +994,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 				if !cli.Dry {
 					func() {
-						tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("sourcehut-%x", repotime))
+						tempdir, cleanupTempDir, err := newScratchDir("sourcehut")
 						if err != nil {
 							log.Error().
 								Str("stage", "tempclone").
@@ -1005,7 +1002,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 								Msg(err.Error())
 							return
 						}
-						defer os.RemoveAll(tempdir)
+						defer cleanupTempDir()
 
 						temprepo, err := tempClone(r, tempdir, conf.GitCMD)
 						if err != nil {
@@ -1076,7 +1073,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 					if !cli.Dry {
 						func() {
-							tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("frg-%x", repotime))
+							tempdir, cleanupTempDir, err := newScratchDir("frg")
 							if err != nil {
 								log.Error().
 									Str("stage", "tempclone").
@@ -1085,7 +1082,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 								return
 							}
 
-							defer os.RemoveAll(tempdir)
+							defer cleanupTempDir()
 							repoCopy := r
 							repoCopy.Origin.LFS = r.Origin.LFS || d.LFS
 							temprepo, err := tempClone(repoCopy, tempdir, conf.GitCMD)
@@ -1158,7 +1155,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 
 			if !cli.Dry {
 				func() {
-					tempdir, err := os.MkdirTemp(os.TempDir(), fmt.Sprintf("radicle-%x", repotime))
+					tempdir, cleanupTempDir, err := newScratchDir("radicle")
 					if err != nil {
 						log.Error().
 							Str("stage", "tempclone").
@@ -1167,7 +1164,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 						return
 					}
 
-					defer os.RemoveAll(tempdir)
+					defer cleanupTempDir()
 					_, err = tempClone(r, tempdir, conf.GitCMD)
 					if err != nil {
 						if errors.Is(err, git.NoErrAlreadyUpToDate) {
@@ -1213,6 +1210,7 @@ func backup(repos []types.Repo, conf *types.Conf) {
 }
 
 func runBackup(conf *types.Conf, num int) {
+	cleanupStaleScratch()
 	log.Info().Msg("Backup run starting")
 
 	startErrors := logger.GetErrorCount()
@@ -1353,6 +1351,19 @@ func runBackup(conf *types.Conf, num int) {
 	}
 }
 
+type cronLogger struct{}
+
+func (cronLogger) Info(msg string, _ ...any) {
+	log.Warn().
+		Str("stage", "cron").
+		Str("message", msg).
+		Msg("previous run is still in progress; skipping this tick")
+}
+
+func (cronLogger) Error(err error, msg string, _ ...any) {
+	log.Error().Err(err).Str("stage", "cron").Msg(msg)
+}
+
 func playsForever(c *cron.Cron, conffiles []string, confs []*types.Conf) bool {
 	for {
 		checkconfigs := []*types.Conf{}
@@ -1468,6 +1479,8 @@ func main() {
 			Msgf("this is a %s", types.Blue("dry run"))
 	}
 
+	cleanupLegacyScratch()
+
 	init := true
 	for {
 		reload := false
@@ -1504,7 +1517,9 @@ func main() {
 		var c *cron.Cron
 
 		if validcron {
-			c = cron.New()
+			// A timed-out or stuck destination must not let each cron tick start
+			// another full clone while the previous one is still running.
+			c = cron.New(cron.WithChain(cron.SkipIfStillRunning(cronLogger{})))
 			c.Start()
 		}
 

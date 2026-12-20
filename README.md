@@ -87,6 +87,12 @@ Rootless images run as non-root user `65532:65532` (home directory `/home/gickup
 
 Make sure mounted config, SSH key, and backup volumes are accessible to UID/GID `65532:65532` (or pass `--user <uid>:<gid>`).
 
+## Temporary workspaces
+
+Mirrored and uploaded repositories are staged under `gickup-<uid>` in the system temporary directory on Unix (`gickup` on Windows). Every workspace is removed when its job finishes, including failed jobs. Each workspace is protected by a lock for as long as it is in use. At the start of every backup run, gickup removes workspaces whose lock was left behind by a killed or crashed process, while leaving workspaces that are still active alone. Cleanup failures are logged and retried on the next run. A cron tick is skipped when the previous run for that configuration is still in progress.
+
+Directories created by older versions directly in the temporary root (`github-*`, `gitea-*`, `gitlab-*`, etc.) are removed once at startup. Only directories whose full names match gickup's old destination-prefix plus hex-timestamp format are touched, so upgrade with the old gickup process stopped.
+
 ## Compile the binary version
 
 `go build .`
